@@ -1,0 +1,22 @@
+name: Copy products site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy files from vianjali.github.io
+        run: |
+          git clone --depth 1 https://github.com/vianjali/vianjali.github.io.git /tmp/src
+          cp /tmp/src/index.html /tmp/src/admin.html /tmp/src/about-founder.html /tmp/src/robots.txt /tmp/src/sitemap.xml /tmp/src/og-image.png .
+          rm -rf assets
+          cp -r /tmp/src/assets assets
+          sed -i 's|https://www.vianjali.in|https://products.vianjali.in|g; s|http://www.vianjali.in|https://products.vianjali.in|g; s|https://vianjali.in|https://products.vianjali.in|g; s|http://vianjali.in|https://products.vianjali.in|g' index.html admin.html about-founder.html robots.txt sitemap.xml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html admin.html about-founder.html robots.txt sitemap.xml og-image.png assets
+          git diff --cached --quiet || git commit -m "Copy products site from vianjali.github.io"
+          git push
